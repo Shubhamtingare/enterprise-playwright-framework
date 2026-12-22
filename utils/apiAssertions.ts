@@ -58,3 +58,11 @@ export function expectHeader(
 export function expectHeaderExists(headers: object, headerName: string) {
   expect(headers).toHaveProperty(headerName);
 }
+
+export function expectNestedPropertyValue(
+  responseBody: object,
+  propertyPath: string,
+  expectedValue: unknown,
+) {
+  expect(responseBody).toHaveProperty(propertyPath, expectedValue);
+}

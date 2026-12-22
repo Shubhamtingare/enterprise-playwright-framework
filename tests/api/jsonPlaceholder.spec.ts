@@ -9,11 +9,13 @@ import {
   expectResponseTime,
   expectHeader,
   expectHeaderExists,
+  expectNestedPropertyValue,
 } from "../../utils/apiAssertions";
 import { validateSchema } from "../../utils/schemaValidator";
 import { userSchema } from "../../schemas/userSchema";
 import { performanceConfig } from "../../config/performanceConfig";
 import { ApiResponse } from "../../utils/ApiResponse";
+import { expect } from "@playwright/test";
 
 test.describe("Positive scenarios", () => {
   test(
@@ -58,9 +60,9 @@ test.describe("Positive scenarios", () => {
       expectProperty(jsonData, "username");
       expectProperty(jsonData, "address");
       expectProperty(jsonData, "company");
-      expectProperty(jsonData, "address.city");
-      expectProperty(jsonData, "company.name");
-      expectProperty(jsonData, "address.geo.lat");
+      expectNestedPropertyValue(jsonData, "address.city", "Gwenborough");
+      expectNestedPropertyValue(jsonData, "company.name", "Romaguera-Crona");
+      expectNestedPropertyValue(jsonData, "address.geo.lat", "-37.3159");
     },
   );
 
@@ -136,5 +138,23 @@ test.describe("API Response time validation tests", () => {
       performanceConfig.maxApiResponseTime,
       "GET /users/1",
     );
+  });
+
+  test("Array Validation", async ({ apiClient }) => {
+    const response = await apiClient.get("/users/1/todos");
+
+    expectStatus(response, 200);
+    const jsonData = await response.json();
+    expect(Array.isArray(jsonData)).toBe(true);
+    expect(jsonData.length).toBeGreaterThan(0);
+
+    for (const todo of jsonData) {
+      expect(todo).toHaveProperty("id");
+      expect(todo).toHaveProperty("title");
+      expect(todo).toHaveProperty("completed");
+      expect(todo).toHaveProperty("userId");
+    }
+
+    Logger.info(`Total todos: ${jsonData.length}`);
   });
 });
